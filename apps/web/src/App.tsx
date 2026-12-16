@@ -321,6 +321,13 @@ import "./App.css";
 
 type TaskStatus = "todo" | "in-progress" | "done";
 
+type TaskAttachment = {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+};
+
 type Task = {
   id: string;
   title: string;
@@ -328,6 +335,7 @@ type Task = {
   tag: string;
   status: TaskStatus;
   owner: string;
+  attachments: TaskAttachment[];
 };
 
 type User = {
@@ -356,7 +364,11 @@ async function apiRequest<T>(
   options?: RequestInit,
 ): Promise<T> {
   const headers = new Headers(options?.headers);
-  headers.set("Content-Type", "application/json");
+  // headers.set("Content-Type", "application/json");
+
+  if (!(options?.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
 
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
@@ -542,6 +554,69 @@ function App() {
     }
   }
 
+  async function handleUpload(taskId: string, file: File | undefined) {
+    if (!token || !file) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    setErrorMessage("");
+
+    try {
+      const updatedTask = await apiRequest<Task>(
+        `/api/tasks/${taskId}/attachments`,
+        token,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === updatedTask.id ? updatedTask : task,
+        ),
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not upload the image.",
+      );
+    }
+  }
+
+  async function handleDownload(taskId: string, attachment: TaskAttachment) {
+    if (!token) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/tasks/${taskId}/attachments/${attachment.id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not download the attachment.");
+      }
+
+      const fileUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = fileUrl;
+      link.download = attachment.originalName;
+      link.click();
+      URL.revokeObjectURL(fileUrl);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not download the image.",
+      );
+    }
+  }
+
   if (!token || !user) {
     return (
       <main className="auth-page">
@@ -720,6 +795,37 @@ function App() {
                       {task.description && (
                         <p className="task-description">{task.description}</p>
                       )}
+
+                      {task.attachments.map((attachment) => (
+                        <div className="attachment-row" key={attachment.id}>
+                          <span>
+                            {attachment.originalName} ·{" "}
+                            {(attachment.sizeBytes / 1024).toFixed(0)} KB
+                          </span>
+                          <button
+                            className="download-button"
+                            type="button"
+                            onClick={() =>
+                              void handleDownload(task.id, attachment)
+                            }
+                          >
+                            Download
+                          </button>
+                        </div>
+                      ))}
+
+                      <label className="attachment-control">
+                        Attach image
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png"
+                          onChange={(event) => {
+                            const file = event.currentTarget.files?.[0];
+                            void handleUpload(task.id, file);
+                            event.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
 
                       <div className="task-footer">
                         <span className="task-owner">{task.owner}</span>

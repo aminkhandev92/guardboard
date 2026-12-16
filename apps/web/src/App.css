@@ -511,3 +511,42 @@ h1 {
   font-size: 11px;
   cursor: pointer;
 }
+
+.attachment-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: #536174;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.attachment-control input {
+  width: 190px;
+  color: #758195;
+  font-size: 10px;
+}
+
+.attachment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+  color: #687588;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.download-button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #e5eaf0;
+  border-radius: 6px;
+  color: #5148c8;
+  background: #ffffff;
+  font-size: 10px;
+  cursor: pointer;
+}
