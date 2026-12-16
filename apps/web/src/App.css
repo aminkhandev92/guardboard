@@ -301,3 +301,115 @@ h1 {
     min-height: auto;
   }
 }
+
+.task-form {
+  margin: 30px 0 22px;
+  padding: 20px;
+  border: 1px solid #e8edf3;
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.task-form h2 {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.form-fields {
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.8fr auto;
+  gap: 10px;
+}
+
+.form-fields input,
+.status-control select {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  color: #182230;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.form-fields button {
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #4f46e5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.form-fields button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.task-description {
+  margin: -4px 0 15px;
+  color: #758195;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.delete-button {
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #b44444;
+  background: #fff0f0;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.status-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: #758195;
+  font-size: 11px;
+}
+
+.status-control select {
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.empty-column {
+  padding: 18px 6px;
+  color: #8a95a5;
+  font-size: 12px;
+  text-align: center;
+}
+
+.error-message {
+  padding: 12px 14px;
+  border: 1px solid #f2c6c6;
+  border-radius: 9px;
+  color: #9e3434;
+  background: #fff2f2;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-fields button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+}

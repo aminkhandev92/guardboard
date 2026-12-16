@@ -7,6 +7,8 @@ import {
 import { compressResponses } from "@aminkhan92/guardkit/express";
 import { applySecurity } from "@aminkhan92/guardkit/security";
 
+import { taskRouter } from "./taskRouter.js";
+
 const config = defineConfig({
   security: {
     headers: true,
@@ -27,6 +29,8 @@ const app = express();
 
 app.use(compressResponses());
 applySecurity(app, config.security);
+
+app.use("/api/tasks", taskRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json(successResponse({ status: "ok" }));

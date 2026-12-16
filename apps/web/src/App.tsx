@@ -1,62 +1,77 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import "./App.css";
 
-type HealthResponse = {
+type TaskStatus = "todo" | "in-progress" | "done";
+
+type Task = {
+  id: string;
+  title: string;
+  description: string;
+  tag: string;
+  status: TaskStatus;
+  owner: string;
+};
+
+type ApiResponse<T> = {
   success: boolean;
-  data?: {
-    status?: string;
+  data?: T;
+  error?: {
+    message?: string;
   };
 };
 
-const columns = [
-  {
-    title: "To do",
-    color: "blue",
-    tasks: [
-      { title: "Plan the first sprint", tag: "Planning", owner: "AK" },
-      { title: "Review team requests", tag: "Team", owner: "SK" },
-    ],
-  },
-  {
-    title: "In progress",
-    color: "amber",
-    tasks: [{ title: "Build the task board", tag: "Product", owner: "AK" }],
-  },
-  {
-    title: "Done",
-    color: "green",
-    tasks: [
-      { title: "Set up GuardBoard API", tag: "Engineering", owner: "AK" },
-    ],
-  },
+async function apiRequest<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+  });
+
+  const result = (await response.json()) as ApiResponse<T>;
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error?.message ?? "The request failed.");
+  }
+
+  return result.data as T;
+}
+
+const columns: { status: TaskStatus; title: string; color: string }[] = [
+  { status: "todo", title: "To do", color: "blue" },
+  { status: "in-progress", title: "In progress", color: "amber" },
+  { status: "done", title: "Done", color: "green" },
 ];
 
 function App() {
-  const [apiStatus, setApiStatus] = useState("Checking API…");
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [tag, setTag] = useState("");
 
   useEffect(() => {
     let isActive = true;
 
-    fetch("/api/health")
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("API request failed");
-        }
-
-        return (await response.json()) as HealthResponse;
-      })
-      .then((result) => {
+    apiRequest<Task[]>("/api/tasks")
+      .then((loadedTasks) => {
         if (isActive) {
-          setApiStatus(
-            result.success && result.data?.status === "ok"
-              ? "API connected"
-              : "Unexpected API response",
-          );
+          setTasks(loadedTasks);
         }
       })
       .catch(() => {
         if (isActive) {
-          setApiStatus("API unavailable");
+          setErrorMessage(
+            "Could not load tasks. Check that the API is running.",
+          );
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false);
         }
       });
 
@@ -64,6 +79,77 @@ function App() {
       isActive = false;
     };
   }, []);
+
+  async function handleCreateTask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setIsSaving(true);
+
+    try {
+      const newTask = await apiRequest<Task>("/api/tasks", {
+        method: "POST",
+        body: JSON.stringify({ title, description, tag }),
+      });
+
+      setTasks((currentTasks) => [newTask, ...currentTasks]);
+      setTitle("");
+      setDescription("");
+      setTag("");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not create the task.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleStatusChange(taskId: string, status: TaskStatus) {
+    setErrorMessage("");
+
+    try {
+      const updatedTask = await apiRequest<Task>(
+        `/api/tasks/${taskId}/status`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === updatedTask.id ? updatedTask : task,
+        ),
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not update the task.",
+      );
+    }
+  }
+
+  async function handleDeleteTask(taskId: string) {
+    setErrorMessage("");
+
+    try {
+      await apiRequest<{ id: string }>(`/api/tasks/${taskId}`, {
+        method: "DELETE",
+      });
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskId),
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not delete the task.",
+      );
+    }
+  }
+
+  const inProgressCount = tasks.filter(
+    (task) => task.status === "in-progress",
+  ).length;
+  const completedCount = tasks.filter((task) => task.status === "done").length;
 
   return (
     <main className="app-shell">
@@ -89,64 +175,139 @@ function App() {
           </div>
 
           <div className="api-status">
-            <span
-              className={`status-dot ${
-                apiStatus === "API connected" ? "is-online" : ""
-              }`}
-            />
-            {apiStatus}
+            <span className={`status-dot ${isLoading ? "" : "is-online"}`} />
+            {isLoading ? "Loading tasks…" : "API connected"}
           </div>
         </div>
 
         <section className="summary-grid" aria-label="Task summary">
           <article className="summary-card">
             <span className="summary-label">Total tasks</span>
-            <strong>4</strong>
+            <strong>{tasks.length}</strong>
             <span className="summary-note">Across this workspace</span>
           </article>
           <article className="summary-card">
             <span className="summary-label">In progress</span>
-            <strong>1</strong>
+            <strong>{inProgressCount}</strong>
             <span className="summary-note">Being worked on now</span>
           </article>
           <article className="summary-card">
             <span className="summary-label">Completed</span>
-            <strong>1</strong>
+            <strong>{completedCount}</strong>
             <span className="summary-note">Finished this sprint</span>
           </article>
         </section>
 
-        <section className="board" aria-label="Task board columns">
-          {columns.map((column) => (
-            <div className="board-column" key={column.title}>
-              <div className="column-heading">
-                <div className="column-title">
-                  <span className={`column-dot ${column.color}`} />
-                  <h2>{column.title}</h2>
-                </div>
-                <span className="task-count">{column.tasks.length}</span>
-              </div>
+        <form className="task-form" onSubmit={handleCreateTask}>
+          <h2>Add a task</h2>
+          <div className="form-fields">
+            <input
+              aria-label="Task title"
+              placeholder="Task title"
+              minLength={3}
+              maxLength={100}
+              required
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <input
+              aria-label="Description"
+              placeholder="Description"
+              maxLength={500}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+            <input
+              aria-label="Tag"
+              placeholder="Tag (optional)"
+              maxLength={30}
+              value={tag}
+              onChange={(event) => setTag(event.target.value)}
+            />
+            <button type="submit" disabled={isSaving}>
+              {isSaving ? "Adding…" : "Add task"}
+            </button>
+          </div>
+        </form>
 
-              <div className="task-list">
-                {column.tasks.map((task) => (
-                  <article className="task-card" key={task.title}>
-                    <span className={`task-tag ${column.color}`}>
-                      {task.tag}
-                    </span>
-                    <h3>{task.title}</h3>
-                    <div className="task-footer">
-                      <span className="task-owner">{task.owner}</span>
-                      <span className="task-owner-label">Assignee</span>
-                    </div>
-                  </article>
-                ))}
+        {errorMessage && (
+          <p className="error-message" role="alert">
+            {errorMessage}
+          </p>
+        )}
+
+        <section className="board" aria-label="Task board columns">
+          {columns.map((column) => {
+            const columnTasks = tasks.filter(
+              (task) => task.status === column.status,
+            );
+
+            return (
+              <div className="board-column" key={column.status}>
+                <div className="column-heading">
+                  <div className="column-title">
+                    <span className={`column-dot ${column.color}`} />
+                    <h2>{column.title}</h2>
+                  </div>
+                  <span className="task-count">{columnTasks.length}</span>
+                </div>
+
+                <div className="task-list">
+                  {columnTasks.map((task) => (
+                    <article className="task-card" key={task.id}>
+                      <span className={`task-tag ${column.color}`}>
+                        {task.tag}
+                      </span>
+                      <h3>{task.title}</h3>
+                      {task.description && (
+                        <p className="task-description">{task.description}</p>
+                      )}
+
+                      <div className="task-footer">
+                        <span className="task-owner">{task.owner}</span>
+                        <span className="task-owner-label">Assignee</span>
+                        <button
+                          className="delete-button"
+                          type="button"
+                          onClick={() => void handleDeleteTask(task.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+
+                      <label className="status-control">
+                        <span>Move to</span>
+                        <select
+                          aria-label={`Change status for ${task.title}`}
+                          value={task.status}
+                          onChange={(event) =>
+                            void handleStatusChange(
+                              task.id,
+                              event.target.value as TaskStatus,
+                            )
+                          }
+                        >
+                          {columns.map((option) => (
+                            <option key={option.status} value={option.status}>
+                              {option.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </article>
+                  ))}
+
+                  {!isLoading && columnTasks.length === 0 && (
+                    <p className="empty-column">No tasks here yet.</p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </section>
 
         <p className="prototype-note">
-          Preview board — task data will be connected to the API next.
+          Tasks are currently stored in memory and reset when the API restarts.
         </p>
       </section>
     </main>
