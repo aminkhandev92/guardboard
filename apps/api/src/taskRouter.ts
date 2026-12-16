@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import express from "express";
 import { errorResponse, successResponse } from "@aminkhan92/guardkit";
 import { validateBody } from "@aminkhan92/guardkit/express";
+import { requireRole } from "@aminkhan92/guardkit/express";
 
 type TaskStatus = "todo" | "in-progress" | "done";
 
@@ -80,6 +81,7 @@ const statusSchema = {
 } as const;
 
 export const taskRouter = express.Router();
+taskRouter.use(requireRole("admin"));
 
 taskRouter.get("/", (_req, res) => {
   res.json(successResponse(tasks));
