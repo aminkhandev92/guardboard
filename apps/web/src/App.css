@@ -1,0 +1,303 @@
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 6vw;
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #182230;
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  color: #ffffff;
+  background: #4f46e5;
+  font-weight: 800;
+}
+
+.workspace-label {
+  color: #7a8797;
+  font-size: 13px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  color: #4338ca;
+  background: #e9e8ff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.page-content {
+  width: min(1180px, 88vw);
+  margin: 54px auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #6259d8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 40px);
+  letter-spacing: -0.04em;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: #758195;
+  font-size: 15px;
+}
+
+.api-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid #e5eaf0;
+  border-radius: 999px;
+  color: #596579;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.status-dot,
+.column-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a0a9b7;
+}
+
+.status-dot.is-online {
+  background: #20a66a;
+  box-shadow: 0 0 0 3px #e1f5eb;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 34px 0;
+}
+
+.summary-card {
+  display: grid;
+  gap: 10px;
+  padding: 21px 23px;
+  border: 1px solid #e8edf3;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgb(23 37 61 / 3%);
+}
+
+.summary-label,
+.summary-note {
+  color: #758195;
+  font-size: 12px;
+}
+
+.summary-card strong {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.board-column {
+  min-height: 260px;
+  padding: 17px;
+  border: 1px solid #e8edf3;
+  border-radius: 16px;
+  background: #edf1f7;
+}
+
+.column-heading,
+.column-title,
+.task-footer {
+  display: flex;
+  align-items: center;
+}
+
+.column-heading {
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.column-title {
+  gap: 9px;
+}
+
+.column-title h2 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.column-dot.blue {
+  background: #5578e8;
+}
+
+.column-dot.amber {
+  background: #e6a53b;
+}
+
+.column-dot.green {
+  background: #2da876;
+}
+
+.task-count {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 8px;
+  color: #657187;
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.task-list {
+  display: grid;
+  gap: 11px;
+}
+
+.task-card {
+  padding: 15px;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 9px rgb(23 37 61 / 3%);
+}
+
+.task-tag {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.task-tag.blue {
+  color: #4568d4;
+  background: #edf1ff;
+}
+
+.task-tag.amber {
+  color: #a56a14;
+  background: #fff4df;
+}
+
+.task-tag.green {
+  color: #208159;
+  background: #e6f7ef;
+}
+
+.task-card h3 {
+  margin: 14px 0 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.task-footer {
+  gap: 8px;
+  border-top: 1px solid #f0f2f5;
+  padding-top: 11px;
+}
+
+.task-owner {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 50%;
+  color: #5148c8;
+  background: #eeedff;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.task-owner-label {
+  color: #8a95a5;
+  font-size: 11px;
+}
+
+.prototype-note {
+  margin-top: 20px;
+  color: #8a95a5;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    gap: 16px;
+    padding: 0 6vw;
+  }
+
+  .workspace-label {
+    font-size: 11px;
+  }
+
+  .page-content {
+    margin-top: 36px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .board-column {
+    min-height: auto;
+  }
+}
