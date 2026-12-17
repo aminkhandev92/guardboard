@@ -301,3 +301,276 @@ h1 {
     min-height: auto;
   }
 }
+
+.task-form {
+  margin: 30px 0 22px;
+  padding: 20px;
+  border: 1px solid #e8edf3;
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.task-form h2 {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.form-fields {
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.8fr auto;
+  gap: 10px;
+}
+
+.form-fields input,
+.status-control select {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  color: #182230;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.form-fields button {
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #4f46e5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.form-fields button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.task-description {
+  margin: -4px 0 15px;
+  color: #758195;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.delete-button {
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #b44444;
+  background: #fff0f0;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.status-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: #758195;
+  font-size: 11px;
+}
+
+.status-control select {
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.empty-column {
+  padding: 18px 6px;
+  color: #8a95a5;
+  font-size: 12px;
+  text-align: center;
+}
+
+.error-message {
+  padding: 12px 14px;
+  border: 1px solid #f2c6c6;
+  border-radius: 9px;
+  color: #9e3434;
+  background: #fff2f2;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-fields button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+  background:
+    radial-gradient(circle at top left, #e9e8ff 0, transparent 34%), #f5f7fb;
+}
+
+.login-card {
+  display: grid;
+  width: min(420px, 100%);
+  gap: 17px;
+  padding: 34px;
+  border: 1px solid #e8edf3;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 18px 60px rgb(23 37 61 / 8%);
+}
+
+.login-card .brand {
+  margin-bottom: 14px;
+}
+
+.login-card .eyebrow {
+  margin-bottom: -10px;
+}
+
+.login-card h1 {
+  font-size: 30px;
+}
+
+.login-card .subtitle {
+  margin-top: -8px;
+}
+
+.login-card label {
+  display: grid;
+  gap: 7px;
+  color: #536174;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dfe5ed;
+  border-radius: 9px;
+  color: #182230;
+  font: inherit;
+}
+
+.login-button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  color: #ffffff;
+  background: #4f46e5;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-note {
+  margin: 0;
+  color: #8792a2;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.account-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.account-name {
+  color: #687588;
+  font-size: 12px;
+}
+
+.logout-button {
+  padding: 8px 11px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  color: #536174;
+  background: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.attachment-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  color: #536174;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.attachment-control input {
+  width: 190px;
+  color: #758195;
+  font-size: 10px;
+}
+
+.attachment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+  color: #687588;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.download-button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #e5eaf0;
+  border-radius: 6px;
+  color: #5148c8;
+  background: #ffffff;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+  color: #687588;
+  font-size: 12px;
+}
+
+.pagination-controls button {
+  padding: 8px 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  color: #5148c8;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pagination-controls button:disabled {
+  color: #a0a9b7;
+  cursor: not-allowed;
+}
