@@ -338,6 +338,18 @@ type Task = {
   attachments: TaskAttachment[];
 };
 
+type TaskPage = {
+  items: Task[];
+  pagination: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+  };
+};
+
 type User = {
   id: string;
   email: string;
@@ -407,6 +419,10 @@ function App() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tag, setTag] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<TaskPage["pagination"] | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!token) {
@@ -414,12 +430,13 @@ function App() {
     }
 
     let isActive = true;
-    setIsLoading(true);
+    // setIsLoading(true);
 
-    apiRequest<Task[]>("/api/tasks", token)
-      .then((loadedTasks) => {
+    apiRequest<TaskPage>(`/api/tasks?page=${page}&limit=6`, token)
+      .then((result) => {
         if (isActive) {
-          setTasks(loadedTasks);
+          setTasks(result.items);
+          setPagination(result.pagination);
         }
       })
       .catch((error: unknown) => {
@@ -438,7 +455,7 @@ function App() {
     return () => {
       isActive = false;
     };
-  }, [token]);
+  }, [token, page]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -491,6 +508,25 @@ function App() {
       });
 
       setTasks((currentTasks) => [newTask, ...currentTasks]);
+      setPagination((current) => {
+        if (!current) {
+          return current;
+        }
+
+        const totalItems = current.totalItems + 1;
+        const totalPages = Math.ceil(totalItems / current.limit);
+
+        return {
+          ...current,
+          page: 1,
+          totalItems,
+          totalPages,
+          hasPreviousPage: false,
+          hasNextPage: totalPages > 1,
+        };
+      });
+
+      setPage(1);
       setTitle("");
       setDescription("");
       setTag("");
@@ -716,7 +752,7 @@ function App() {
         <section className="summary-grid" aria-label="Task summary">
           <article className="summary-card">
             <span className="summary-label">Total tasks</span>
-            <strong>{tasks.length}</strong>
+            <strong>{pagination?.totalItems ?? tasks.length}</strong>
             <span className="summary-note">Across this workspace</span>
           </article>
           <article className="summary-card">
@@ -873,6 +909,32 @@ function App() {
         <p className="prototype-note">
           Tasks are stored in memory and reset when the API restarts.
         </p>
+
+        {/* Pagination */}
+        {pagination && pagination.totalPages > 1 && (
+          <nav className="pagination-controls" aria-label="Task pages">
+            <button
+              type="button"
+              disabled={!pagination.hasPreviousPage}
+              onClick={() => {
+                setIsLoading(true);
+                setPage((currentPage) => currentPage - 1);
+              }}
+            >
+              Previous
+            </button>
+            <span>
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage}
+              onClick={() => setPage((currentPage) => currentPage + 1)}
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </section>
     </main>
   );

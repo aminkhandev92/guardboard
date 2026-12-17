@@ -550,3 +550,27 @@ h1 {
   font-size: 10px;
   cursor: pointer;
 }
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+  color: #687588;
+  font-size: 12px;
+}
+
+.pagination-controls button {
+  padding: 8px 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  color: #5148c8;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pagination-controls button:disabled {
+  color: #a0a9b7;
+  cursor: not-allowed;
+}

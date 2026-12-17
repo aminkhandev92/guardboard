@@ -12,6 +12,7 @@ import {
   hashPassword,
   successResponse,
   validateConfig,
+  createLogger,
 } from "@aminkhan92/guardkit";
 import {
   authenticateBearerToken,
@@ -55,6 +56,26 @@ validateConfig(config);
 
 const app = express();
 
+const logger = createLogger({
+  service: "guardboard-api",
+  redactKeys: ["authorization", "token", "password", "secret"],
+});
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+
+  res.on("finish", () => {
+    logger.info("HTTP request", {
+      method: req.method,
+      path: req.path,
+      statusCode: res.statusCode,
+      durationMs: Date.now() - startedAt,
+    });
+  });
+
+  next();
+});
+
 app.use(compressResponses());
 applySecurity(app, config.security);
 
@@ -80,5 +101,5 @@ app.use(
 const port = Number(process.env.PORT ?? 3001);
 
 app.listen(port, () => {
-  console.log(`GuardBoard API listening at http://localhost:${port}`);
+  logger.info("API listening", { port });
 });

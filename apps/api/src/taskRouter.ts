@@ -157,8 +157,15 @@ import { mkdirSync } from "node:fs";
 import { unlink } from "node:fs/promises";
 import express from "express";
 import multer from "multer";
-import { errorResponse, successResponse } from "@aminkhan92/guardkit";
 import {
+  createMemoryCache,
+  errorResponse,
+  getPagination,
+  successResponse,
+} from "@aminkhan92/guardkit";
+
+import {
+  cacheControl,
   createUploadMiddleware,
   requireRole,
   validateBody,
@@ -258,6 +265,14 @@ function publicTask(task: Task) {
   };
 }
 
+const taskListCache = createMemoryCache<{
+  items: ReturnType<typeof publicTask>[];
+  pagination: ReturnType<typeof getPagination>;
+}>({
+  maxEntries: 100,
+  defaultTtlMs: 5_000,
+});
+
 const createTaskSchema = {
   title: {
     type: "string",
@@ -292,9 +307,65 @@ export const taskRouter = express.Router();
 
 taskRouter.use(requireRole("admin"));
 
-taskRouter.get("/", (_req, res) => {
-  res.json(successResponse(tasks.map(publicTask)));
-});
+taskRouter.get(
+  "/",
+  cacheControl({ visibility: "private", maxAgeSeconds: 5 }),
+  (req, res) => {
+    const pageValue = req.query.page;
+    const limitValue = req.query.limit;
+
+    const page =
+      pageValue === undefined
+        ? 1
+        : typeof pageValue === "string"
+          ? Number(pageValue)
+          : Number.NaN;
+
+    const limit =
+      limitValue === undefined
+        ? 6
+        : typeof limitValue === "string"
+          ? Number(limitValue)
+          : Number.NaN;
+
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 50
+    ) {
+      res
+        .status(400)
+        .json(
+          errorResponse(
+            "INVALID_PAGINATION",
+            "Page must be positive and limit must be between 1 and 50.",
+          ),
+        );
+      return;
+    }
+
+    const cacheKey = `admin:${page}:${limit}`;
+    const cachedPage = taskListCache.get(cacheKey);
+
+    if (cachedPage) {
+      res.json(successResponse(cachedPage));
+      return;
+    }
+
+    const pagination = getPagination(page, limit, tasks.length);
+    const result = {
+      items: tasks
+        .slice(pagination.offset, pagination.offset + limit)
+        .map(publicTask),
+      pagination,
+    };
+
+    taskListCache.set(cacheKey, result);
+    res.json(successResponse(result));
+  },
+);
 
 taskRouter.post("/", validateBody(createTaskSchema), (req, res) => {
   const input = req.body as {
@@ -314,6 +385,7 @@ taskRouter.post("/", validateBody(createTaskSchema), (req, res) => {
   };
 
   tasks.unshift(task);
+  taskListCache.clear();
   res.status(201).json(successResponse(publicTask(task), "Task created."));
 });
 
@@ -404,6 +476,7 @@ taskRouter.patch("/:taskId/status", validateBody(statusSchema), (req, res) => {
   }
 
   task.status = status;
+  taskListCache.clear();
   res.json(successResponse(publicTask(task), "Task status updated."));
 });
 
@@ -418,6 +491,7 @@ taskRouter.delete("/:taskId", async (req, res) => {
   }
 
   const [removedTask] = tasks.splice(taskIndex, 1);
+  taskListCache.clear();
 
   await Promise.all(
     removedTask.attachments.map((attachment) =>
@@ -425,5 +499,6 @@ taskRouter.delete("/:taskId", async (req, res) => {
     ),
   );
 
+  taskListCache.clear();
   res.json(successResponse({ id: removedTask.id }, "Task deleted."));
 });
